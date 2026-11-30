@@ -16,7 +16,7 @@ Design skills fire automatically on frontend work via the `frontend-design-enfor
 See `~/CLAUDE.md` for full career history, professional context, and AT&T role details. Key facts:
 
 - 30+ years UX/product design
-- Current: Lead Product Designer at AT&T (cloud management platforms, API portals, network dashboards)
+- Current: Principal UX Designer/Architect at AT&T (cloud management platforms, API portals, network dashboards)
 - Prior roles, titles and dates: `~/Developer/identity/canon/career.json` (held to the employment spreadsheet in `identity/private/`; never retype them here)
 - Pier 1, Home Depot, Chuck E. Cheese were Richards Group *clients*, not employers. Employers he never had are on the never-claim list in `facts.md`.
 - Source of truth for career and project facts: `~/Developer/identity/canon/` (`career.json` roles, dates, titles, awards and certifications; `facts.md` claims bank; `resume.json` bullets; `projects.json` project registry; `personal.json` and `reputation.json` for everything else). The whole system is mapped in `~/Developer/identity/docs/INVENTORY.md`. Before pushing career copy, `node ~/Developer/identity/bin/identity.mjs lint --live --surface retro` must exit 0. The `micah-career` skill covers this site. `index.html` is derived from it and `npm test` fails on drift (dates, project names, forbidden claims). Do not assert an employer or a project that is not in those files.
