@@ -7,7 +7,7 @@
     "start": "python3 -m http.server 8123 --bind 127.0.0.1"
   },
   "author": "Micah Boswell <micah@conscious-shell.com>",
-  "license": "MIT",
+  "license": "UNLICENSED",
   "type": "module",
   "repository": {
     "type": "git",
