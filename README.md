@@ -104,4 +104,4 @@ Node 20 or newer. The tests are static checks on `index.html`.
 
 ## License
 
-The code in this repository is MIT licensed (see `LICENSE`). The fonts, wallpapers, icons, and trademarks named above belong to their owners and are not covered by that license.
+Copyright (c) 2026 Micah Boswell. All rights reserved. The fonts, wallpapers, icons, and trademarks named above belong to their owners.
