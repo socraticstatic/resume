@@ -12,7 +12,7 @@ if (!out) { console.error('usage: node scripts/build-site.mjs <out-dir>'); proce
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 cpSync(join(root, 'assets'), join(out, 'assets'), { recursive: true });
-for (const f of ['index.html', 'Micah_Boswell_Resume.pdf', 'analytics-pageview.js', 'README.md', 'LICENSE']) {
+for (const f of ['index.html', 'Micah_Boswell_Resume.pdf', 'analytics-pageview.js', 'README.md']) {
   cpSync(join(root, f), join(out, f));
 }
 console.log(`full site (${new Date().toISOString()})`);
