@@ -70,3 +70,25 @@ test('the page opens through the row, and Career no longer opens by width alone'
   assert.match(init, /openOpeningRow\(\);/);
   assert.doesNotMatch(init, /innerWidth >= 1280\) openWin\('career'\)/);
 });
+
+// Between a phone and about 1044 wide there is no room beside About, and
+// Appearance opened exactly behind it: open, listed in the BeOS Deskbar, and not
+// one pixel of it showing (2026-12-10). It now sits up and to the left as the
+// back window of a cascade, its title bar and left edge in view.
+test('where Appearance waits behind About, its title bar and left edge show', () => {
+  assert.equal(typeof sandbox.openingStack, 'function');
+  for (const [vw, vh, top] of [[1024, 768, 30], [800, 600, 30], [700, 900, 12], [1040, 700, 34]]) {
+    const b = { left: 12, right: vw - 116, top, bottom: vh - 12 };
+    const front = { w: 500, h: Math.min(690, Math.round(vh * 0.9)) };
+    const s = sandbox.openingStack(b, front, { w: 400, h: 470 }, 32);
+    assert.ok(s.back.left >= b.left && s.back.top >= b.top, `Appearance on the desktop at ${vw}`);
+    assert.ok(s.front.left - s.back.left >= 24, `left edge shows at ${vw}`);
+    assert.ok(s.front.top - s.back.top >= 32, `title bar shows at ${vw}`);
+    assert.ok(s.front.left + front.w <= b.right, `About whole at ${vw}`);
+  }
+});
+
+test('the page uses the stack when the row has no room for Appearance', () => {
+  const init = html.slice(html.indexOf('/* ===== INIT ===== */'), html.indexOf('// AFTER DARK: CYBERHACKER'));
+  assert.match(init, /openingStack\(/);
+});

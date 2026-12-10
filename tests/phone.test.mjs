@@ -35,3 +35,31 @@ test('the phone rules for XP and BeOS stay inside the phone block', () => {
 test('Mac desktop icon names are black on a white label, legible on any picture', () => {
   assert.match(html, /\[data-os="mac7"\] \.icon-label, \[data-os="mac9"\] \.icon-label \{ color: #000; background: #fff; text-shadow: none; \}/);
 });
+
+// 2026-12-10, seen enlarged on all six systems: at 320 (and at 390 on the three
+// Macs) the copyright squeezed the two About buttons onto two lines inside one
+// inline span, where they touched. The footer stacks on a phone and the buttons
+// keep a gap in every direction.
+test('the About footer stacks on a phone and its buttons never touch', () => {
+  assert.match(html, /\.ab-foot-actions \{ display: flex; flex-wrap: wrap; gap: 6px; \}/, 'the buttons are a row with a gap');
+  assert.match(html, /<span class="ab-foot-actions"><button class="ab-pdf"/, 'the buttons sit in that row');
+  assert.match(html, /\.ab-foot > span:first-child \{ white-space: nowrap; \}/, 'the copyright line never breaks at its hyphen');
+  assert.match(p640, /\.ab-foot \{ flex-direction: column; align-items: flex-start; gap: 8px; \}/);
+});
+
+// System 7 draws its title on white with the six stripes on either side. The
+// phone rule that clears every title's background let the stripes run through
+// the words.
+test('System 7 keeps its title clear of the stripes on a phone', () => {
+  assert.match(p640, /\[data-os="mac7"\] \.titlebar \{ justify-content: center; \}/);
+  assert.match(p640, /\[data-os="mac7"\] \.titlebar-title \{ background: var\(--titlebar-bg\) !important; \}/);
+  assert.match(p640, /\[data-os="mac7"\] \.titlebar-lines \{ inset: 3px 8px; \}/, 'with no close box the stripes run nearly edge to edge');
+});
+
+// From the gate's sheets, 2026-12-10: Safari's engine broke "Micah Boswell" onto
+// two lines beside the Windows 3.1 flag at 320, and Mac OS X, which centers its
+// whole About box, had its phone footer hanging left.
+test('Windows 3.1 keeps his name on one line at 320, and Mac OS X centers its phone footer', () => {
+  assert.match(css(360), /\[data-os="win31"\] \.about-name \{ font-size: 17px; white-space: nowrap; \}/);
+  assert.match(p640, /\[data-os="aqua"\] \.ab-foot \{ align-items: center; \}/);
+});
