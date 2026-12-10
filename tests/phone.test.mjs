@@ -63,3 +63,10 @@ test('Windows 3.1 keeps his name on one line at 320, and Mac OS X centers its ph
   assert.match(css(360), /\[data-os="win31"\] \.about-name \{ font-size: 17px; white-space: nowrap; \}/);
   assert.match(p640, /\[data-os="aqua"\] \.ab-foot \{ align-items: center; \}/);
 });
+
+// 2026-12-10, site gate at 640 on all six systems: the bio kept its desktop
+// measure (440px) inside a window 608 wide, so it stood 84px in from the edges
+// every block around it shares. On the phone layout it takes the window's width.
+test('the bio shares the window edges on the phone layout', () => {
+  assert.match(p640, /\.about-thesis \{ max-width: none; \}/);
+});

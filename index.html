@@ -1351,6 +1351,8 @@
 
 /* ===== MOBILE RESPONSIVE ===== */
 @media (max-width: 640px) {
+  /* The bio takes the window's width here; its desktop measure left it 84px in at 640. */
+  .about-thesis { max-width: none; }
   #desktop { overflow-y: auto; overflow-x: hidden; }
   .icon-column { display: none; }
   #menubar { position: sticky; }
