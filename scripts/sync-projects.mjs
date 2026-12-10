@@ -2,7 +2,7 @@
 // Regenerate the Projects window rows and the per-project windows in index.html
 // from the shared registry (../identity/canon/projects.json). A project shows a
 // screenshot when assets/work/<id>.webp exists; a GitHub link when its repo is
-// public; a Live link when it has one. Run after any registry change:
+// public (the registry marks a private one with repo_public: false); a Live link when it has one. Run after any registry change:
 //   node scripts/sync-projects.mjs
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -26,7 +26,7 @@ for (const p of projects) {
           </div>`);
   const shot = existsSync(join(root, 'assets', 'work', `${p.id}.webp`)) ? `        <img class="pw-shot" src="assets/work/${p.id}.webp" alt="${attr(p.name)}">\n` : '';
   const links = [];
-  if (p.links.repo && p.visibility === 'public') links.push(`<a class="career-pill" href="${attr(p.links.repo)}" target="_blank" rel="noopener">GitHub</a>`);
+  if (p.links.repo && p.visibility === 'public' && p.repo_public !== false) links.push(`<a class="career-pill" href="${attr(p.links.repo)}" target="_blank" rel="noopener">GitHub</a>`);
   if (p.links.live) links.push(`<a class="career-pill" href="${attr(p.links.live)}" target="_blank" rel="noopener">Live site</a>`);
   wins.push(
 `    <div class="window project-window" id="win-${id}" style="width:540px; height:auto; max-height:90vh;">

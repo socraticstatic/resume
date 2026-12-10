@@ -51,8 +51,9 @@ test('the resume PDF is a real download, and Save as Resume.sit ends in it', () 
 test('every first load opens Appearance; the opening row decides what sits beside About', () => {
   const init = html.slice(html.indexOf('/* ===== INIT ===== */'), html.indexOf('// AFTER DARK: CYBERHACKER'));
   // 2026-12-10: About opened on top of Career and Appearance; tests/opening.test.mjs holds the row
-  assert.match(init, /openOpeningRow\(\);[\s\S]*?if \(th && !th\.classList\.contains\('open'\)\) openWin\('themes'\);/);
+  assert.match(init, /openOpeningRow\(\);[\s\S]*?if \(th && !th\.classList\.contains\('open'\)\) \{\s+openWin\('themes'\);/);
   assert.match(init, /\['about','readme','career','projects','contact','ask','themes'\]/, 'phones open Appearance too');
-  // 2026-11-08: at 768 Appearance landed on About and hid it; where they overlap, About stays in front
-  assert.match(init, /if \(ab && th && overlapArea\(winRect\(ab\), winRect\(th\)\) > 0\) bringToFront\('about'\);/);
+  // 2026-11-08: at 768 Appearance landed on About and hid it; About stays in front.
+  // 2026-12-10: and Appearance no longer hides whole behind it (tests/opening.test.mjs holds the stack)
+  assert.match(init, /openingStack\([\s\S]*?bringToFront\('about'\);/);
 });
