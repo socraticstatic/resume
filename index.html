@@ -1110,6 +1110,11 @@
       background: var(--content-bg);
     }
     .wp-box:hover { opacity: 0.85; }
+    /* Apple's Desktop Pictures belong to Mac OS 9 alone */
+    .wp-apple { display: none; }
+    [data-os="mac9"] .wp-apple { display: block; }
+    /* four choices there, so four columns: the fourth never drops to a row of its own */
+    [data-os="mac9"] .wp-grid { grid-template-columns: repeat(4, 1fr); }
 
     /* ============================================================
        INTERACTIONS & SELECTIONS - "Rewind" - Eurythmics, 1987
@@ -2291,10 +2296,11 @@
         </div>
         <div class="about-section-title" style="margin-top:14px; margin-bottom:8px;">Desktop Wallpaper</div>
         <div class="about-section" style="font-size:12px; margin-bottom:8px;">Photography by Micah Boswell via Unsplash</div>
-        <div class="theme-grid">
+        <div class="theme-grid wp-grid">
           <div class="wp-box" onclick="setWallpaper('none')">Default</div>
           <div class="wp-box" onclick="randomWallpaper()">Random</div>
           <div class="wp-box" onclick="nextWallpaper()">Next</div>
+          <div class="wp-box wp-apple" onclick="nextApplePicture()">Apple</div>
         </div>
         <div class="mac9-skins" id="mac9-skins" style="display:none;margin-top:14px;">
           <div class="about-section-title" style="margin-bottom:8px;">iMac Flavor</div>
@@ -2466,6 +2472,42 @@
       el.style.top = Math.round(best.top) + 'px';
     }
 
+    /* ===== OPENING LAYOUT ===== */
+    /* Which of the windows that open with the page fit side by side, and where each one's left edge
+       goes. sizes arrive in the order of who gets room first (About, Appearance, Career); on screen
+       they read Career, About, Appearance. A window that cannot sit whole is left out of the row,
+       so nothing that opens with the page covers anything else that does. */
+    function openingRow(bounds, sizes, gap) {
+      var avail = bounds.right - bounds.left, used = 0, keep = [];
+      sizes.forEach(function (s) {
+        var need = s.w + (keep.length ? gap : 0);
+        if (used + need <= avail) { keep.push(s); used += need; }
+      });
+      var order = ['career', 'about', 'themes'];
+      keep.sort(function (a, b) { return order.indexOf(a.id) - order.indexOf(b.id); });
+      var x = bounds.left + Math.round((avail - used) / 2), row = {};
+      keep.forEach(function (s) { row[s.id] = x; x += s.w + gap; });
+      return row;
+    }
+    /* ===== END OPENING LAYOUT ===== */
+    function openOpeningRow() {
+      var b = desktopBounds(), ids = ['about', 'themes', 'career'];
+      var el = function (id) { return document.getElementById('win-' + id); };
+      var row = openingRow(b, ids.map(function (id) { return { id: id, w: parseInt(el(id).style.width, 10) }; }), 16);
+      var open = ids.filter(function (id) { return row[id] !== undefined; });
+      open.forEach(openWin);
+      var tallest = 0;
+      open.forEach(function (id) { tallest = Math.max(tallest, el(id).offsetHeight); });
+      var top = Math.max(b.top, Math.round((b.top + b.bottom - tallest) / 2));
+      open.forEach(function (id) {
+        var w = el(id), t = top;
+        reservedRects().forEach(function (r) { if (row[id] < r.right && row[id] + w.offsetWidth > r.left && t < r.bottom + 4) t = r.bottom + 4; });
+        w.style.left = row[id] + 'px';
+        w.style.top = t + 'px';
+      });
+      bringToFront('about');
+    }
+
     // >OPEN WINDOW. You are in a maze of twisty little dialogs, all alike.
     function openWin(id) {
       var el = document.getElementById('win-' + id);
@@ -2540,6 +2582,10 @@
       resizeState = null;
     });
 
+    /* ===== WALLPAPER ===== */
+    /* His photographs (Unsplash) are the wallpaper on every system: Random and
+       Next draw from them everywhere, and the one he picks follows him from
+       system to system. Each system's own desktop is "Default". */
     var wallpapers = [
       'photo-1676505073681-82b680b71725','photo-1666554942998-df8c9a695e74',
       'photo-1666554757112-91093a627335','photo-1665698051303-21f09c73c43e',
@@ -2552,7 +2598,7 @@
       'photo-1601742891608-9c1577b3a4b3','photo-1601743240194-f45724587958',
       'photo-1601743218901-129830ae823f','photo-1588172058134-f4b0b6e9ec31'
     ];
-    /* Mac 9 theme uses authentic Apple Ensemble Pictures (grassmunk/Platinum9) */
+    /* Mac OS 9 also carries Apple's own Desktop Pictures (grassmunk/Platinum9): a separate choice, never mixed into his photographs */
     var mac9Wallpapers = [
       'mac-os-background.jpg',
       'blueberry-union.jpg','blueberry-oxygen.jpg','tangerine-fusion.jpg','tangerine-melt.jpg',
@@ -2562,16 +2608,50 @@
       'extra-green.jpg','flower-power.jpg','heavy-petal-1.jpg','heavy-petal-2.jpg',
       'heavy-petal-3.jpg','heavy-petal-4.jpg'
     ];
-    function wallpaperPool() {
-      var os = document.documentElement.dataset.os;
-      if (os === 'mac9') return { list: mac9Wallpapers, url: function(n){ return 'assets/wallpapers/mac9/' + n; } };
-      return { list: wallpapers, url: function(n){ return 'https://images.unsplash.com/' + n + '?w=1920&q=80'; } };
+    var PHOTO_HOST = 'https://images.unsplash.com/';
+    function photoUrl(id) { return PHOTO_HOST + id + '?w=1920&q=80&auto=format&fit=crop'; }
+    function isPhoto(url) { return !!url && url.indexOf(PHOTO_HOST) === 0; }
+    function wallpaperKey(os) {
+      return 'wallpaper-' + (os || document.documentElement.dataset.os || 'mac7');
+    }
+    /* What a system shows: the photograph he chose, else that system's own saved picture, else its default. */
+    function currentWallpaper(os) {
+      return localStorage.getItem('wallpaper-photo') || localStorage.getItem(wallpaperKey(os)) || 'none';
+    }
+    function applyWallpaperCss(url) {
+      var d = document.getElementById('desktop');
+      if (!d) return;
+      if (!url || url === 'none') { d.style.backgroundImage = ''; d.style.backgroundSize = ''; d.style.backgroundPosition = ''; d.style.imageRendering = ''; return; }
+      d.style.backgroundImage = 'url(' + url + ')';
+      d.style.backgroundSize = 'cover';
+      d.style.backgroundPosition = 'center';
+      /* System 7 pixelates its 2px desktop pattern; a picture is never drawn that way */
+      d.style.imageRendering = 'auto';
+    }
+    function setWallpaper(url) {
+      var key = wallpaperKey();
+      localStorage.removeItem('wallpaper');
+      if (!url || url === 'none') { localStorage.removeItem('wallpaper-photo'); localStorage.removeItem(key); }
+      else if (isPhoto(url)) { localStorage.setItem('wallpaper-photo', url); }
+      else { localStorage.removeItem('wallpaper-photo'); localStorage.setItem(key, url); }
+      applyWallpaperCss(url || 'none');
+    }
+    var wpIndex = -1;
+    function showPhoto(i) {
+      wpIndex = (i + wallpapers.length) % wallpapers.length;
+      setWallpaper(photoUrl(wallpapers[wpIndex]));
     }
     function randomWallpaper() {
-      var pool = wallpaperPool();
-      var id = pool.list[Math.floor(Math.random() * pool.list.length)];
-      setWallpaper(pool.url(id));
+      var i = Math.floor(Math.random() * (wallpapers.length - 1));
+      showPhoto(i >= wpIndex && wpIndex > -1 ? i + 1 : i);
     }
+    function nextWallpaper() { showPhoto(wpIndex + 1); }
+    var appleIndex = -1;
+    function nextApplePicture() {
+      appleIndex = (appleIndex + 1) % mac9Wallpapers.length;
+      setWallpaper('assets/wallpapers/mac9/' + mac9Wallpapers[appleIndex]);
+    }
+    /* ===== END WALLPAPER ===== */
 
     
     /* menus use CSS :hover only */
@@ -2642,8 +2722,7 @@
       } else {
         document.documentElement.removeAttribute('data-mac9-skin');
       }
-      var themeWp = localStorage.getItem('wallpaper-' + os);
-      applyWallpaperCss(themeWp || 'none');
+      applyWallpaperCss(currentWallpaper(os));
       if (typeof renderMenus === 'function') renderMenus(os);
     }
 
@@ -2788,29 +2867,13 @@
       document.querySelectorAll('.skin-chip').forEach(function(c){ c.classList.remove('active'); });
       var chip = document.querySelector('.skin-' + skin);
       if (chip) chip.classList.add('active');
-      var wp = mac9SkinWallpapers[skin];
-      if (wp) setWallpaper('assets/wallpapers/mac9/' + wp);
     }
     function setMac9Skin(skin) {
       applyMac9Skin(skin);
+      /* picking a flavor is a choice of its Apple picture; restoring a saved flavor is not */
+      var wp = mac9SkinWallpapers[skin];
+      if (wp) setWallpaper('assets/wallpapers/mac9/' + wp);
       localStorage.setItem('mac9-skin', skin);
-    }
-
-    function wallpaperKey() {
-      return 'wallpaper-' + (document.documentElement.dataset.os || 'mac7');
-    }
-    function applyWallpaperCss(url) {
-      var d = document.getElementById('desktop');
-      if (!d) return;
-      if (!url || url === 'none') { d.style.backgroundImage = ''; d.style.backgroundSize = ''; d.style.backgroundPosition = ''; return; }
-      d.style.backgroundImage = 'url(' + url + ')';
-      d.style.backgroundSize = 'cover';
-      d.style.backgroundPosition = 'center';
-    }
-    function setWallpaper(url) {
-      var key = wallpaperKey();
-      if (url === 'none') { applyWallpaperCss('none'); localStorage.removeItem(key); localStorage.removeItem('wallpaper'); }
-      else { applyWallpaperCss(url); localStorage.setItem(key, url); localStorage.removeItem('wallpaper'); }
     }
 
     var QA = {
@@ -3120,14 +3183,6 @@
     });
 
     // Konami Code not yet entered. +30 lives pending.
-
-    /* ===== SEQUENTIAL WALLPAPER ===== */
-    var wpIndex = 0;
-    function nextWallpaper() {
-      var pool = wallpaperPool();
-      wpIndex = (wpIndex + 1) % pool.list.length;
-      setWallpaper(pool.url(pool.list[wpIndex]));
-    }
 
     /* ===== IMPROVED ACCORDION TOGGLE ===== */
     var origToggleRole = toggleRole;
@@ -3541,14 +3596,11 @@
       if (asked && BootEngine.themes[asked]) saved = asked;
       var activeOs = saved || 'mac9';
       setTheme(activeOs);
-      var themeWp = localStorage.getItem('wallpaper-' + activeOs);
-      if (themeWp) applyWallpaperCss(themeWp);
-      /* one-shot migration: old global 'wallpaper' key moves to the active-theme slot, then dies */
+      /* one-shot migration: the old global 'wallpaper' key becomes today's choice, then dies */
       var legacyWp = localStorage.getItem('wallpaper');
-      if (legacyWp) {
-        if (!themeWp) { applyWallpaperCss(legacyWp); localStorage.setItem('wallpaper-' + activeOs, legacyWp); }
-        localStorage.removeItem('wallpaper');
-      }
+      if (legacyWp && currentWallpaper(activeOs) === 'none') setWallpaper(legacyWp);
+      localStorage.removeItem('wallpaper');
+      applyWallpaperCss(currentWallpaper(activeOs));
       if (localStorage.getItem('crt')) toggleCRT();
       updateClock();
       document.querySelectorAll('.win-status[data-count]').forEach(function(bar) {
@@ -3565,11 +3617,10 @@
           document.getElementById('win-' + id).classList.add('open');
         });
       } else {
-        openWin('about');
-        if (window.innerWidth >= 1280) openWin('career');
-        openWin('themes');
-        /* where there is no room beside About (a tablet), Appearance waits behind it instead of hiding it */
+        openOpeningRow();
+        /* where there is no room beside About (a tablet), Appearance still opens, and waits behind it instead of hiding it */
         var ab = document.getElementById('win-about'), th = document.getElementById('win-themes');
+        if (th && !th.classList.contains('open')) openWin('themes');
         if (ab && th && overlapArea(winRect(ab), winRect(th)) > 0) bringToFront('about');
       }
       BootEngine.setIcons(BOOT_EXTENSIONS);
