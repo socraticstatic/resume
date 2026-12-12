@@ -799,6 +799,8 @@
     .win-body {
       flex: 1; overflow-y: auto; overflow-x: hidden;
       padding: 16px 18px; font-size: var(--body-size); line-height: 1.6;
+      /* the desktop is unselectable so a drag never paints a selection; what is inside a window can be copied (a phone number, a bullet) */
+      -webkit-user-select: text; user-select: text;
     }
     /* Default scrollbar (Mac 7 base) */
     .win-body::-webkit-scrollbar { width: 16px; }
@@ -932,7 +934,7 @@
     .career-role:hover { background: rgba(0,0,0,0.03); }
     .career-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; }
     .career-head span { font-size: 12px; color: #666; white-space: nowrap; margin-left: 12px; }
-    .career-body { display: none; padding: 8px 0; font-size: 13px; line-height: 1.5; }
+    .career-body { display: none; padding: 8px 0; font-size: 13px; line-height: 1.5; cursor: auto; }
     .career-bullets { margin: 0 0 4px 16px; padding: 0; }
     .career-bullets li { margin-bottom: 4px; }
     .career-metrics { margin: 8px 0; font-size: 12px; }
@@ -1599,9 +1601,9 @@
         <div class="ab-contact">
           <span class="ab-contact-label" data-i18n="contact">Contact</span>
           <a class="contact-link" href="mailto:micah@conscious-shell.com">micah@conscious-shell.com</a>
-          <a class="contact-link" href="https://conscious-shell.com" target="_blank">conscious-shell.com</a>
-          <a class="contact-link" href="https://github.com/socraticstatic" target="_blank">github/socraticstatic</a>
-          <a class="contact-link" href="https://linkedin.com/in/micahboswell" target="_blank">linkedin/micahboswell</a>
+          <a class="contact-link" href="https://conscious-shell.com" target="_blank" rel="noopener">conscious-shell.com</a>
+          <a class="contact-link" href="https://github.com/socraticstatic" target="_blank" rel="noopener">github/socraticstatic</a>
+          <a class="contact-link" href="https://linkedin.com/in/micahboswell" target="_blank" rel="noopener">linkedin/micahboswell</a>
         </div>
         <div class="ab-foot">
           <span>&copy; Micah Boswell 1996-2026</span>
@@ -1942,9 +1944,9 @@
           <div class="contact-role">Principal UX Designer/Architect</div>
           <div class="contact-divider"></div>
           <div class="contact-row"><span class="contact-label">Email</span><a class="contact-value contact-link" href="mailto:micah@conscious-shell.com">micah@conscious-shell.com</a></div>
-          <div class="contact-row"><span class="contact-label">Web</span><a class="contact-value contact-link" href="https://conscious-shell.com" target="_blank">conscious-shell.com</a></div>
-          <div class="contact-row"><span class="contact-label">GitHub</span><a class="contact-value contact-link" href="https://github.com/socraticstatic" target="_blank">socraticstatic</a></div>
-          <div class="contact-row"><span class="contact-label">LinkedIn</span><a class="contact-value contact-link" href="https://linkedin.com/in/micahboswell" target="_blank">micahboswell</a></div>
+          <div class="contact-row"><span class="contact-label">Web</span><a class="contact-value contact-link" href="https://conscious-shell.com" target="_blank" rel="noopener">conscious-shell.com</a></div>
+          <div class="contact-row"><span class="contact-label">GitHub</span><a class="contact-value contact-link" href="https://github.com/socraticstatic" target="_blank" rel="noopener">socraticstatic</a></div>
+          <div class="contact-row"><span class="contact-label">LinkedIn</span><a class="contact-value contact-link" href="https://linkedin.com/in/micahboswell" target="_blank" rel="noopener">micahboswell</a></div>
           <div class="contact-divider"></div>
           <div class="contact-row"><span class="contact-label">Location</span><span class="contact-value">Dallas, TX</span></div>
           <div class="contact-row"><span class="contact-label">Languages</span><span class="contact-value">English, Spanish</span></div>
@@ -2611,8 +2613,17 @@
     // "Don't close your eyes" - Kix, 1988 / Or do. We'll be here.
     function closeWin(id) {
       var el = document.getElementById('win-' + id);
+      var hadFocus = el && el.contains(document.activeElement);
       if (el && el.classList.contains('open')) { el.classList.remove('open'); if (typeof Sound !== 'undefined') Sound.ui('window-close'); }
       if (typeof refreshWindowLists === 'function') refreshWindowLists();
+      /* the keyboard was inside the window that just closed: hand it to the window now in front, else to the window's icon */
+      if (hadFocus) {
+        var front = null, z = -1;
+        document.querySelectorAll('.window.open').forEach(function (w) { var wz = parseInt(w.style.zIndex) || 0; if (wz > z) { z = wz; front = w; } });
+        var icon = document.querySelector('.icon-' + id);
+        var to = front || (icon && icon.offsetParent ? icon : null);
+        if (to) to.focus({ preventScroll: true });
+      }
     }
 
     function bringToFront(id) {
@@ -3247,18 +3258,18 @@
             var z = parseInt(w.style.zIndex) || 0;
             if (z > topZ) { topZ = z; topWin = w; }
           });
-          if (topWin) topWin.classList.remove('open');
+          if (topWin) closeWin(topWin.id.replace('win-', ''));
         }
         var themeKeys = {'1':'mac7','2':'mac9','3':'win31','4':'winxp','5':'aqua','6':'beos'};
         if (themeKeys[e.key]) { e.preventDefault(); switchTheme(themeKeys[e.key]); }
       }
-      if (e.key === 'Escape') {
+      if (e.key === 'Escape' && !(e.target.closest && e.target.closest('.menu-item, .menu-apple, .menu-os-label, #start-menu'))) {
         var topWin = null, topZ = 0;
         document.querySelectorAll('.window.open').forEach(function(w) {
           var z = parseInt(w.style.zIndex) || 0;
           if (z > topZ) { topZ = z; topWin = w; }
         });
-        if (topWin) topWin.classList.remove('open');
+        if (topWin) closeWin(topWin.id.replace('win-', ''));
       }
     });
 
@@ -3271,6 +3282,7 @@
       document.querySelectorAll('.career-role').forEach(function(r) { r.classList.remove('expanded'); });
       origToggleRole(el);
       if (!wasExpanded) el.classList.add('expanded');
+      document.querySelectorAll('.career-role').forEach(function(r) { var h = r.querySelector('.career-head'); if (h) h.setAttribute('aria-expanded', r.classList.contains('expanded') ? 'true' : 'false'); });
     };
 
     // ============================================================
@@ -3437,7 +3449,8 @@
         var i = menuActions.push(it.action) - 1;
         var cls = 'menu-dd-item' + (it.disabled || !it.action ? ' disabled' : '');
         var swatch = it.swatch ? '<span class="menu-dd-check" style="display:inline-block;width:10px;height:10px;background:' + it.swatch + ';border:1px solid #000;margin-right:6px"></span>' : (it.check ? '<span class="menu-dd-check">\u2713</span>' : '<span class="menu-dd-check"></span>');
-        return '<div class="' + cls + '" role="menuitem" tabindex="0" data-activate onclick="menuAction(' + i + ')">' + swatch + it.label + (it.shortcut ? '<span class="menu-dd-shortcut">' + it.shortcut + '</span>' : '') + '</div>';
+        var off = it.disabled || !it.action;
+        return '<div class="' + cls + '" role="menuitem" ' + (off ? 'aria-disabled="true" tabindex="-1"' : 'tabindex="0" data-activate') + ' onclick="menuAction(' + i + ')">' + swatch + it.label + (it.shortcut ? '<span class="menu-dd-shortcut">' + it.shortcut + '</span>' : '') + '</div>';
       }).join('');
     }
     function renderMenus(os) {
@@ -3639,7 +3652,18 @@
         var c = w.querySelector('.closebox'); if (c) { c.setAttribute('role', 'button'); c.setAttribute('tabindex', '0'); c.setAttribute('aria-label', 'Close window'); c.setAttribute('data-activate', ''); }
         var r = w.querySelector('.win-resize'); if (r) r.setAttribute('aria-hidden', 'true');
       });
-      document.querySelectorAll('.career-role, .project-item').forEach(function (row) {
+      /* A role's head is its button: on the whole row, every bullet and the Ask pills inside became one
+         button's name, and the pills inside a button are not reachable as buttons of their own. */
+      document.querySelectorAll('.career-role').forEach(function (row) {
+        var head = row.querySelector('.career-head') || row, body = row.querySelector('.career-body');
+        if (body) {
+          body.id = body.id || 'career-body-' + (row.getAttribute('data-role') || Math.random().toString(36).slice(2)); head.setAttribute('aria-controls', body.id);
+          /* reading or selecting a bullet no longer folds the role away; the head (and its arrow) does that */
+          body.addEventListener('click', function (e) { e.stopPropagation(); });
+        }
+        head.setAttribute('tabindex', '0'); head.setAttribute('role', 'button'); head.setAttribute('aria-expanded', 'false'); head.setAttribute('data-activate', '');
+      });
+      document.querySelectorAll('.project-item').forEach(function (row) {
         row.setAttribute('tabindex', '0'); row.setAttribute('role', 'button'); row.setAttribute('data-activate', '');
       });
       var apple = document.querySelector('.menu-apple'); if (apple) { apple.setAttribute('tabindex', '0'); apple.setAttribute('role', 'button'); apple.setAttribute('aria-haspopup', 'true'); apple.setAttribute('aria-label', 'Apple menu'); }
