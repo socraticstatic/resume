@@ -14,6 +14,19 @@ const registry = JSON.parse(readFileSync(join(root, '..', 'identity', 'canon', '
 const esc = (t) => t.replace(/&(?!amp;|lt;|gt;|quot;|#)/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const attr = (t) => esc(t).replace(/"/g, '&quot;');
 
+/* The window box keeps the screenshot's shape before it arrives (width and height), and the twenty
+   screenshots load when their window first opens rather than with the page (loading=lazy inside a
+   closed window). The size comes from the WebP header: VP8X canvas, VP8L or VP8 frame. */
+function webpSize(file) {
+  const b = readFileSync(file);
+  const kind = b.toString('ascii', 12, 16);
+  if (kind === 'VP8X') return { w: 1 + b.readUIntLE(24, 3), h: 1 + b.readUIntLE(27, 3) };
+  if (kind === 'VP8L') { const bits = b.readUInt32LE(21); return { w: (bits & 0x3fff) + 1, h: ((bits >> 14) & 0x3fff) + 1 }; }
+  if (kind === 'VP8 ') return { w: b.readUInt16LE(26) & 0x3fff, h: b.readUInt16LE(28) & 0x3fff };
+  throw new Error(`${file}: not a WebP this script can read`);
+}
+const shotTag = (id, name, { w, h }) => `<img class="pw-shot" src="assets/work/${id}.webp" width="${w}" height="${h}" loading="lazy" decoding="async" alt="${attr(name)}">`;
+
 const projects = registry.projects.filter((p) => p.surfaces && p.surfaces.retro);
 const rows = [], wins = [];
 for (const p of projects) {
@@ -24,7 +37,8 @@ for (const p of projects) {
 `          <div class="project-item" onclick="openWin('${id}')" data-when="${attr(when)}" data-stack="${attr(p.tags.join(', '))}" data-notes="${attr(p.summary)}">
             <div class="project-head"><strong>${esc(p.name)}</strong><span>${esc(when)}</span></div>
           </div>`);
-  const shot = existsSync(join(root, 'assets', 'work', `${p.id}.webp`)) ? `        <img class="pw-shot" src="assets/work/${p.id}.webp" alt="${attr(p.name)}">\n` : '';
+  const shotFile = join(root, 'assets', 'work', `${p.id}.webp`);
+  const shot = existsSync(shotFile) ? `        ${shotTag(p.id, p.name, webpSize(shotFile))}\n` : '';
   const links = [];
   if (p.links.repo && p.visibility === 'public' && p.repo_public !== false) links.push(`<a class="career-pill" href="${attr(p.links.repo)}" target="_blank" rel="noopener">GitHub</a>`);
   if (p.links.live) links.push(`<a class="career-pill" href="${attr(p.links.live)}" target="_blank" rel="noopener">Live site</a>`);
