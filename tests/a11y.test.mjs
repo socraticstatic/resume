@@ -72,3 +72,12 @@ test('closing a window hands keyboard focus on, and Esc and Cmd+W close through 
 test('text inside a window can be selected and copied', () => {
   assert.match(html, /\.win-body \{[^}]*user-select: text;/);
 });
+
+test('a skip link is the first stop, and window titles and section labels are headings', () => {
+  const body = html.slice(html.indexOf('<body>'));
+  assert.match(body, /^<body>\n<a class="skip-link" href="#win-about"/);
+  assert.match(html, /\.skip-link:focus \{ top: 28px; \}/);
+  const init = html.slice(html.indexOf('function a11yInit()'), html.indexOf('function a11yInit()') + 4000);
+  assert.match(init, /t\.setAttribute\('role', 'heading'\); t\.setAttribute\('aria-level', '2'\);/);
+  assert.match(init, /\.about-section-title'\)\.forEach/);
+});
