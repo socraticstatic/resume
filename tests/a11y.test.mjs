@@ -81,3 +81,9 @@ test('a skip link is the first stop, and window titles and section labels are he
   assert.match(init, /t\.setAttribute\('role', 'heading'\); t\.setAttribute\('aria-level', '2'\);/);
   assert.match(init, /\.about-section-title'\)\.forEach/);
 });
+
+test('Appearance and the Chooser work from the keyboard', () => {
+  const init = html.slice(html.indexOf('function a11yInit()'), html.indexOf('function a11yInit()') + 5000);
+  assert.match(init, /'\.theme-box, \.wp-box, \.skin-chip, \.chooser-row, #get-info-dialog \.gi-close'/);
+  assert.match(html, /b\.setAttribute\('aria-pressed', b === box \? 'true' : 'false'\)/);
+});
