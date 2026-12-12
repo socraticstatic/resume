@@ -2832,6 +2832,7 @@
       document.querySelectorAll('.theme-box').forEach(function(b) { b.classList.remove('active'); });
       var box = document.getElementById('theme-' + os);
       if (box) box.classList.add('active');
+      document.querySelectorAll('.theme-box').forEach(function(b) { b.setAttribute('aria-pressed', b === box ? 'true' : 'false'); });
       swapIcons(os);
       if (typeof updateClock === 'function') updateClock();
       var skinBlock = document.getElementById('mac9-skins');
@@ -3705,6 +3706,13 @@
       });
       document.querySelectorAll('.project-item').forEach(function (row) {
         row.setAttribute('tabindex', '0'); row.setAttribute('role', 'button'); row.setAttribute('data-activate', '');
+      });
+      /* Appearance and the Chooser were mouse-only: the system boxes, wallpaper and effect boxes, iMac flavors
+         and the Chooser's four rows were plain divs. Each is a keyboard button now; a flavor is named by its title. */
+      document.querySelectorAll('.theme-box, .wp-box, .skin-chip, .chooser-row, #get-info-dialog .gi-close').forEach(function (b) {
+        b.setAttribute('tabindex', '0'); b.setAttribute('role', 'button'); b.setAttribute('data-activate', '');
+        if (b.title && !b.getAttribute('aria-label')) b.setAttribute('aria-label', b.title + ' flavor');
+        if (b.classList.contains('gi-close')) b.setAttribute('aria-label', 'Close Info');
       });
       var apple = document.querySelector('.menu-apple'); if (apple) { apple.setAttribute('tabindex', '0'); apple.setAttribute('role', 'button'); apple.setAttribute('aria-haspopup', 'true'); apple.setAttribute('aria-label', 'Apple menu'); }
       var osl = document.querySelector('.menu-os-label'); if (osl) { osl.setAttribute('tabindex', '0'); osl.setAttribute('role', 'button'); osl.setAttribute('aria-label', document.documentElement.getAttribute('data-os') === 'beos' ? 'Be menu' : 'Start menu'); osl.setAttribute('data-activate', ''); }
