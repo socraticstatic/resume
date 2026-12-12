@@ -1230,6 +1230,12 @@
     .be-dim { position: absolute; width: 62px; height: 62px; border-radius: 50%; background: rgba(0,0,0,0.74); transition: opacity 0.25s; }
     .be-dim.lit { opacity: 0; }
     @media (prefers-reduced-motion: reduce) { .boot-overlay, .boot-overlay * { animation: none !important; transition: none !important; } }
+    /* the rest of the desktop's motion follows the same setting: windows appear, icons stay put, arrows and screens switch without easing */
+    @media (prefers-reduced-motion: reduce) {
+      .window.open, .desktop-icon.bouncing .icon-graphic, .w31-cursor { animation: none !important; }
+      .career-head::after, .project-head::after, .off-screen, .skin-chip, .window.dragging { transition: none !important; }
+      .skin-chip:hover { transform: none; }
+    }
 
     /* ============================================================
        ANIMATIONS - "Whip It" - Devo, 1980
@@ -2601,7 +2607,7 @@
       if (!wasOpen && typeof Sound !== 'undefined') Sound.ui('window-open');
       if (!wasOpen && el.hasAttribute('tabindex')) el.focus({ preventScroll: true });
       if (!wasOpen) track('window_' + id);
-      if (window.innerWidth <= 640) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (window.innerWidth <= 640) el.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
     }
 
     // "Don't close your eyes" - Kix, 1988 / Or do. We'll be here.
@@ -2991,11 +2997,17 @@
     }
 
     // Clatter clatter. Words from the void.
+    function prefersReducedMotion() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+    /* the answer types itself out; a screen reader hears it once, whole (aria-busy until the last letter), and reduced motion gets it at once */
     function typeText(el, text, speed) {
       el.innerHTML = ''; el.style.display = 'block';
+      el.setAttribute('aria-live', 'polite');
+      if (prefersReducedMotion()) { el.textContent = text; return; }
+      el.setAttribute('aria-busy', 'true');
       var i = 0;
       function tick() {
         if (i < text.length) { el.textContent += text[i]; i++; setTimeout(tick, speed || 12); }
+        else el.setAttribute('aria-busy', 'false');
       }
       tick();
     }
@@ -3994,8 +4006,12 @@ const EasterEggEngine = (() => {
   let activeScreensaver = null;
   let animFrame = null;
 
+  /* Reading is not idling: a recruiter scrolling Career with a wheel or trackpad never moves the mouse,
+     and the toasters flew in over the page they were reading. Scrolling and pointer presses count as
+     activity now, and reduced motion keeps the idle screensaver off (typing afterdark still runs one). */
   function resetIdle() {
     clearTimeout(idleTimer);
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     idleTimer = setTimeout(() => launchScreensaver('toasters'), IDLE_TIMEOUT_MS);
   }
 
@@ -4106,6 +4122,9 @@ const EasterEggEngine = (() => {
       if (activeScreensaver) dismissScreensaver();
       else resetIdle();
     });
+    ['wheel', 'scroll', 'pointerdown'].forEach((type) => document.addEventListener(type, () => {
+      if (!activeScreensaver) resetIdle();
+    }, { capture: true, passive: true }));
 
     resetIdle();
   }
