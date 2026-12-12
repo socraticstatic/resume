@@ -57,3 +57,14 @@ test('every first load opens Appearance; the opening row decides what sits besid
   // 2026-12-10: and Appearance no longer hides whole behind it (tests/opening.test.mjs holds the stack)
   assert.match(init, /openingStack\([\s\S]*?bringToFront\('about'\);/);
 });
+
+// 2026-12-12 UX pass: the sixteen screenshots (about 850 KB) downloaded with the
+// page although they sit in closed windows, and arrived with no size, so an
+// opening window jumped as its picture landed.
+test('project screenshots carry their size and wait for their window to open', () => {
+  const shots = html.match(/<img class="pw-shot"[^>]*>/g) || [];
+  assert.ok(shots.length > 0);
+  for (const s of shots) assert.match(s, /width="\d+" height="\d+" loading="lazy" decoding="async"/, s);
+  const gen = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'scripts', 'sync-projects.mjs'), 'utf8');
+  assert.match(gen, /loading="lazy" decoding="async"/, 'the generator writes the same tag');
+});
