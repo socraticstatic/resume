@@ -9,13 +9,20 @@
   <meta property="og:description" content="Interactive retro OS resume. Thirty years of enterprise product design. $300K+ saved. 48% fewer errors. 47 designers mentored.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://socraticstatic.github.io/resume/">
+  <meta property="og:site_name" content="Micah Boswell">
+  <meta property="og:locale" content="en_US">
   <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Micah Boswell - Principal UX Designer/Architect">
+  <meta name="twitter:description" content="Interactive retro OS resume. Thirty years of enterprise product design.">
+  <!-- the phone's browser chrome takes the menu bar's color; setTheme() keeps it in step with the system -->
+  <meta name="theme-color" content="#e0e0e0">
   <meta name="author" content="Micah Boswell">
   <link rel="canonical" href="https://socraticstatic.github.io/resume/">
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"ProfilePage","url":"https://socraticstatic.github.io/resume/","mainEntity":{"@type":"Person","name":"Micah Boswell","jobTitle":"Principal UX Designer/Architect","url":"https://conscious-shell.com/","sameAs":["https://micahboswell.design/","https://www.linkedin.com/in/micahboswell/","https://github.com/socraticstatic"]}}
+  {"@context":"https://schema.org","@type":"ProfilePage","url":"https://socraticstatic.github.io/resume/","name":"Micah Boswell - Principal UX Designer/Architect","inLanguage":"en","mainEntity":{"@type":"Person","name":"Micah Boswell","jobTitle":"Principal UX Designer/Architect","url":"https://conscious-shell.com/","email":"mailto:micah@conscious-shell.com","knowsLanguage":["en","es"],"homeLocation":{"@type":"Place","address":{"@type":"PostalAddress","addressLocality":"Dallas","addressRegion":"TX","addressCountry":"US"}},"sameAs":["https://micahboswell.design/","https://www.linkedin.com/in/micahboswell/","https://github.com/socraticstatic"]}}
   </script>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect x='1' y='1' width='14' height='14' rx='2' fill='%23666699' stroke='%23000' stroke-width='1'/><text x='8' y='12' text-anchor='middle' font-size='10' fill='white' font-family='sans-serif'>MB</text></svg>">
+  <link rel="preconnect" href="https://fonts.cdnfonts.com" crossorigin>
   <link href="https://fonts.cdnfonts.com/css/chicagoflf" rel="stylesheet">
   <link href="https://fonts.cdnfonts.com/css/geneva" rel="stylesheet">
   <link href="https://fonts.cdnfonts.com/css/tahoma" rel="stylesheet">
@@ -1424,6 +1431,20 @@
   /* beside the flag and the OK button there are about 150px for his name; Safari set it two px too wide at 20px */
   [data-os="win31"] .about-name { font-size: 17px; white-space: nowrap; }
 }
+/* Fingers, not cursors (phones and tablets): the pills, rows, picker boxes and menu rows were 20 to 30px
+   tall. Each gets at least 36px of target, and the row targets 44px, inside each system's own chrome. */
+@media (pointer: coarse) {
+  .career-pill { min-height: 36px; padding: 8px 12px; margin: 3px 2px; }
+  .career-head { min-height: 32px; align-items: center; }
+  .career-role, .project-item { padding: 10px 0; }
+  .theme-box-label { padding: 10px 6px; }
+  .wp-box { padding: 12px 4px; }
+  .skin-row { gap: 12px; }
+  .skin-chip { width: 36px; height: 36px; }
+  .menu-dd-item, .sm-item, .ctx-item { padding-top: 9px; padding-bottom: 9px; }
+  .ab-ok, .ab-readme, .ab-pdf, .sd-btn { min-height: 36px; padding-left: 16px; padding-right: 16px; }
+  .chooser-row { padding: 12px 10px; }
+}
 
     /* ============================================================
        SCREENSAVER OVERLAY - It was dark. You are likely to be eaten by a grue. (Zork, 1980)
@@ -2810,6 +2831,8 @@
       }
       applyWallpaperCss(currentWallpaper(os));
       if (typeof renderMenus === 'function') renderMenus(os);
+      var tc = document.querySelector('meta[name="theme-color"]');
+      if (tc) tc.setAttribute('content', { mac7: '#ffffff', mac9: '#e0e0e0', win31: '#c0c0c0', winxp: '#245edb', aqua: '#f2f2f2', beos: '#d8d8d8' }[os] || '#e0e0e0');
     }
 
     // Saving throw vs. icon corruption: rolled 18. Success.
@@ -4169,7 +4192,7 @@ function triggerRebuild() {
   win.className = 'rebuild-win';
   win.style.cssText = `
     position:fixed; left:50%; top:50%; transform:translate(-50%,-50%);
-    width:480px; background:#000; border:2px solid #0f0;
+    width:480px; max-width:calc(100vw - 24px); background:#000; border:2px solid #0f0;
     font-family:monospace; font-size:12px; color:#0f0;
     z-index:99996; box-shadow:0 0 20px rgba(0,255,0,0.25);
     padding:0;
