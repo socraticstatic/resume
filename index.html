@@ -957,6 +957,14 @@
     }
     .career-answer:not(:empty) { display: block; }
 
+    /* Typesetting, in each system's own hand: selected text takes the system's highlight (now that window
+       text can be selected), dates line up as tabular figures, and paragraphs avoid a one-word last line. */
+    .win-body ::selection { background: var(--selection-bg); color: var(--selection-text); }
+    .career-head span, .project-head span, .pw-meta, .ab-kv { font-variant-numeric: tabular-nums; }
+    .about-thesis, .career-bullets li, .career-body p, .pw-summary, .about-section p, .ask-answer, .career-answer { text-wrap-style: pretty; }
+    /* the longhands: the text-wrap shorthand would also reset text-wrap-mode and undo a nowrap set elsewhere */
+    .about-name, .contact-name, .career-head strong, .project-head strong { text-wrap-style: balance; }
+
     /* Projects */
     .project-item { border-bottom: 1px solid var(--divider); padding: 8px 0; cursor: pointer; }
     .project-item:hover { background: rgba(0,0,0,0.03); }
