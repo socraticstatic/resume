@@ -210,10 +210,11 @@
     .skin-strawberry { background: radial-gradient(circle at 30% 30%, #f4a4b8, #c43960); }
     /* Skin-scoped accent (only when a skin is set inside mac9) */
     [data-os="mac9"][data-mac9-skin="blueberry"]  { --selection-bg:#2e55a3; --pill-hover-bg:#2e55a3; --link-color:#2e55a3; }
-    [data-os="mac9"][data-mac9-skin="tangerine"]  { --selection-bg:#e26a1e; --pill-hover-bg:#e26a1e; --link-color:#a04d10; }
+    [data-os="mac9"][data-mac9-skin="tangerine"]  { --selection-bg:#b8520f; --pill-hover-bg:#b8520f; --link-color:#a04d10; }
     [data-os="mac9"][data-mac9-skin="grape"]      { --selection-bg:#6a3d88; --pill-hover-bg:#6a3d88; --link-color:#6a3d88; }
-    [data-os="mac9"][data-mac9-skin="lime"]       { --selection-bg:#6da524; --pill-hover-bg:#6da524; --link-color:#4a7315; }
-    [data-os="mac9"][data-mac9-skin="strawberry"] { --selection-bg:#c43960; --pill-hover-bg:#c43960; --link-color:#c43960; }
+    [data-os="mac9"][data-mac9-skin="lime"]       { --selection-bg:#4a7315; --pill-hover-bg:#4a7315; --link-color:#4a7315; }
+    [data-os="mac9"][data-mac9-skin="strawberry"] { --selection-bg:#c43960; --pill-hover-bg:#c43960; --link-color:#b0304f; }
+    /* white on the old tangerine and lime highlights read 3.3:1 and 3.0:1; the deeper shades read 4.9:1 and 5.6:1 */
 
     /* Platinum scrollbar slider (real PNG from grassmunk/Platinum9) */
     [data-os="mac9"] .win-body::-webkit-scrollbar-thumb {
@@ -415,7 +416,7 @@
       --menubar-bg: rgba(255,255,255,0.92);
       --menubar-border: #ccc;
       --icon-text: #fff;
-      --selection-bg: #3f80f6;
+      --selection-bg: #2f6fd8; /* Aqua highlight, a shade deeper: white on it reads 4.8:1 (was 3.7:1 on #3f80f6) */
       --selection-text: #fff;
       --divider: #ccc;
       --content-bg: #f0f0f0;
@@ -604,6 +605,8 @@
     [data-os="beos"] .menu-item { order: 3; padding: 2px 8px; }
     [data-os="beos"] .icon-column { right: auto; left: 20px; top: 20px; }
     [data-os="beos"] .menu-item:hover { background: #1a558f; }
+    /* employer and years on the BeOS gray: #666 read 4.0:1, #555 reads 5.2:1 */
+    [data-os="beos"] .career-head span, [data-os="beos"] .project-head span { color: #555; }
     [data-os="beos"] .menu-apple-icon::before { background: #fff; }
     [data-os="beos"] .menu-apple-icon::after { border-right-color: #fff; border-top-color: #fff; }
     /* Thin scrollbars */
@@ -724,6 +727,8 @@
     /* The Mac Finder drew desktop icon names black on a white label, legible on any picture behind them */
     [data-os="mac7"] .icon-label, [data-os="mac9"] .icon-label { color: #000; background: #fff; text-shadow: none; }
     [data-os="win31"] .icon-label { text-shadow: none; }
+    /* XP drew its desktop labels white with a hard dark drop shadow; the soft one left them at 2.4:1 over Bliss's green */
+    [data-os="winxp"] .icon-label { text-shadow: 1px 1px 1px #000, 0 0 3px rgba(0,0,0,0.75); }
     /* Themes icon dots adapt per theme */
     .ic-dot1 { fill: var(--ic-monitor-screen); }
     .ic-dot2 { fill: var(--ic-folder); }
@@ -1021,7 +1026,7 @@
     [data-os="winxp"] .sd-btn { border: 1px solid #003c74; border-radius: 3px; background: linear-gradient(to bottom, #fff, #ece9d8); }
     [data-os="winxp"] .sd-btn.primary { box-shadow: inset 0 0 0 1px #4a90e2; }
     [data-os="aqua"] .sd-btn { border-radius: 12px; border: 1px solid #777; background: linear-gradient(to bottom, #fff, #e4e4e4); }
-    [data-os="aqua"] .sd-btn.primary { background: linear-gradient(to bottom, #9ec3ff, #3f80f6 55%, #2a62c9); color: #fff; border-color: #2a5bb8; }
+    [data-os="aqua"] .sd-btn.primary { background: linear-gradient(to bottom, #9ec3ff, #3f80f6 55%, #2a62c9); color: #000; border-color: #2a5bb8; } /* 10.1 set the default button's label in black on the blue gel; white read 2:1 at the top of it */
     [data-os="beos"] .sd-btn { border: 1px solid #808080; background: #d8d8d8; }
     [data-os="beos"] .sd-btn.primary { box-shadow: 0 0 0 1px #808080; }
     [data-os="aqua"] .sd-icon { border-color: #888; color: #888; }
@@ -1344,7 +1349,7 @@
 }
 
 /* ===== KEYBOARD SHORTCUT HINTS ===== */
-.menu-dd-shortcut { float: right; opacity: 0.5; margin-left: 24px; font-size: 11px; }
+.menu-dd-shortcut { float: right; opacity: 0.7; margin-left: 24px; font-size: 11px; } /* 0.5 read 3.5:1 on the Windows gray */
 
 /* ===== VISITED ICON STATE ===== */
 .desktop-icon.visited .icon-graphic { opacity: 0.75; }
@@ -1435,7 +1440,7 @@
       bottom: 20px;
       left: 50%;
       transform: translateX(-50%);
-      color: #333;
+      color: #888;
       font-family: monospace;
       font-size: 11px;
       letter-spacing: 2px;
@@ -1914,7 +1919,7 @@
           <p>A Guide to Data-Driven Design.</p>
           <p>Producer, Girl Clown: screened at 13 U.S. festivals, distributed worldwide by IndieFlix.</p>
         </div>
-        <p id="site-version-footer" style="font-size:10px;color:#666;margin-top:16px;font-family:monospace"></p>
+        <p id="site-version-footer" style="font-size:10px;color:#444;margin-top:16px;font-family:monospace"></p>
       </div>
       <div class="win-resize" onmousedown="startResize(event, 'readme')"></div>
     </div>
