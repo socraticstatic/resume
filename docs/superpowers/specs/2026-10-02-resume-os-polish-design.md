@@ -1,5 +1,7 @@
 # Resume OS Polish: Design
 
+> **Superseded on licensing (2026-12-06):** the MIT license this design called for was removed at Micah's request. The repository is public and unlicensed, all rights reserved; `package.json` declares `UNLICENSED`.
+
 Date: 2026-10-02. Approved in chat by Micah ("Proceed"). Recommendations accepted: keep Apple fonts and wallpapers with a tribute credit, keep the phone number, host on GitHub Pages.
 
 ## Goal
