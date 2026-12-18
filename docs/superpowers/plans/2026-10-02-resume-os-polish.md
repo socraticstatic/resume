@@ -1,5 +1,7 @@
 # Resume OS Polish Implementation Plan
 
+> **Superseded on licensing (2026-12-06):** the MIT license this plan called for was removed at Micah's request. The repository is public and unlicensed, all rights reserved; `package.json` declares `UNLICENSED`.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Ship the retro-OS resume as a public, historically truthful, internally consistent site, with its career and project facts drawn from one shared source of truth that job-hunter and conscious-shell.com also use.
