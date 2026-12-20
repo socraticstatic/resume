@@ -42,6 +42,7 @@ for (const p of projects) {
   const links = [];
   if (p.links.repo && p.visibility === 'public' && p.repo_public !== false) links.push(`<a class="career-pill" href="${attr(p.links.repo)}" target="_blank" rel="noopener">GitHub</a>`);
   if (p.links.live) links.push(`<a class="career-pill" href="${attr(p.links.live)}" target="_blank" rel="noopener">Live site</a>`);
+  if (p.links.directory) links.push(`<a class="career-pill" href="${attr(p.links.directory)}" target="_blank" rel="noopener">Claude directory</a>`);
   wins.push(
 `    <div class="window project-window" id="win-${id}" style="width:540px; height:auto; max-height:90vh;">
       <div class="titlebar" onmousedown="startDrag(event, '${id}')">
