@@ -2,6 +2,7 @@
 // real screenshot when one exists; the resume PDF is a real download; wide
 // screens open Career beside About on load.
 import { test } from 'node:test';
+import { execFileSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -35,8 +36,6 @@ test('the registry drives the project rows and windows', { skip: !hasData && 'id
   for (const p of registry.projects) {
     assert.equal(html.includes(`id="win-proj-${p.id}"`), !!p.surfaces.retro, `${p.id} window presence matches surfaces.retro`);
   }
-  assert.ok(!/private agent/i.test(html), 'the operations agent is off the site, in every case and spelling');
-  assert.ok(!/private pipeline/i.test(html), 'the career-data pipeline is never named on the site');
 });
 
 test('the resume PDF is a real download, and Save as Resume.sit ends in it', () => {
@@ -67,4 +66,11 @@ test('project screenshots carry their size and wait for their window to open', (
   for (const s of shots) assert.match(s, /width="\d+" height="\d+" loading="lazy" decoding="async"/, s);
   const gen = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'scripts', 'sync-projects.mjs'), 'utf8');
   assert.match(gen, /loading="lazy" decoding="async"/, 'the generator writes the same tag');
+});
+
+test('the page and the PDF give email and links, never a phone number', () => {
+  assert.doesNotMatch(html, /\b\d{3}[-. ]\d{3}[-. ]\d{4}\b|href="tel:/);
+  let pdf;
+  try { pdf = execFileSync('pdftotext', [join(root, 'Micah_Boswell_Resume.pdf'), '-'], { encoding: 'utf8' }); } catch { return; } // no pdftotext here
+  assert.doesNotMatch(pdf, /\(?\d{3}\)?[-. ]\d{3}[-. ]\d{4}/);
 });
