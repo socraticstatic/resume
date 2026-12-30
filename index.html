@@ -3800,6 +3800,52 @@
       // "You have died of dysentery." - Oregon Trail, 1971 (just checking if you're reading)
     })();
 
+// Rain on a roof, with the city's signs behind it. Type 'batty'.
+function renderRain(canvas) {
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width;
+  const H = canvas.height;
+  const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const SIGNS = [[0.18, '224, 64, 251'], [0.52, '255, 138, 60'], [0.84, '0, 212, 255']];
+  const drops = Array.from({ length: Math.round(W / 5) }, () => {
+    const near = Math.random();
+    return { x: Math.random() * (W + H * 0.2), y: Math.random() * H, near, speed: 9 + near * 15 };
+  });
+
+  function tick() {
+    if (document.getElementById('screensaver-overlay').style.display === 'none') return;
+
+    ctx.fillStyle = '#07070a';
+    ctx.fillRect(0, 0, W, H);
+    for (const [at, rgb] of SIGNS) {
+      const glow = ctx.createRadialGradient(W * at, H, 0, W * at, H, H * 0.75);
+      glow.addColorStop(0, `rgba(${rgb}, 0.22)`);
+      glow.addColorStop(1, `rgba(${rgb}, 0)`);
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    for (const d of drops) {
+      const len = 10 + d.near * 26;
+      ctx.strokeStyle = `rgba(200, 215, 235, ${0.1 + d.near * 0.3})`;
+      ctx.lineWidth = 0.6 + d.near * 0.9;
+      ctx.beginPath();
+      ctx.moveTo(d.x, d.y);
+      ctx.lineTo(d.x - len * 0.18, d.y + len);
+      ctx.stroke();
+      d.y += d.speed;
+      d.x -= d.speed * 0.18;
+      if (d.y > H) { d.y = -len; d.x = Math.random() * (W + H * 0.2); }
+    }
+
+    if (still) return; // one frame, no motion
+    return requestAnimationFrame(tick);
+  }
+
+  return tick;
+}
+
 // ============================================================
 // AFTER DARK: CYBERHACKER
 // Green-on-black falling code. Phosphor CRT. Hacker aesthetic.
@@ -4082,6 +4128,12 @@ const EasterEggEngine = (() => {
     afterdark: ['a','f','t','e','r','d','a','r','k'],
     rebuild: ['r','e','b','u','i','l','d'],
     about:  ['a','b','o','u','t'],
+    // Not in the menus, not in the registry. You read source; you earned them.
+    batty:    ['b','a','t','t','y'],
+    wizardry: ['w','i','z','a','r','d','r','y'],
+    durandal: ['d','u','r','a','n','d','a','l'],
+    uridium:  ['u','r','i','d','i','u','m'],
+    socrates: ['s','o','c','r','a','t','e','s'],
   };
 
   const IDLE_TIMEOUT_MS = 90000; // 90 seconds
@@ -4143,6 +4195,22 @@ const EasterEggEngine = (() => {
       case 'about':
         showEasterEgg();
         break;
+      case 'batty':
+        // A rooftop, 2019. Bring a dove.
+        launchScreensaver('rain');
+        break;
+      case 'wizardry':
+        showToast('CONTRA DEXTRA AVENUE - Wizardry, Apple II. Bring graph paper.', '#0f0', 5000);
+        break;
+      case 'durandal':
+        showToast('Durandal has opened a door for you. He wants something. - Marathon, Quadra 605', '#0f8', 5000);
+        break;
+      case 'uridium':
+        showToast('Dreadnought ahead. Fly low, flip late. - Uridium, Commodore 64', '#bcd', 5000);
+        break;
+      case 'socrates':
+        showToast('All this resume knows is that it knows nothing. References available.', '#fc6', 5000);
+        break;
     }
   }
 
@@ -4175,6 +4243,9 @@ const EasterEggEngine = (() => {
     } else if (type === 'cyberhacker') {
       label.textContent = 'After Dark: Cyberhacker - Green means go.';
       animFrame = requestAnimationFrame(renderCyberhacker(canvas));
+    } else if (type === 'rain') {
+      label.textContent = 'Los Angeles, November 2019. It is still raining.';
+      animFrame = requestAnimationFrame(renderRain(canvas));
     }
   }
 

@@ -1,6 +1,8 @@
 # resume-os
 
-Micah Boswell's resume as a retro operating system. One HTML file, no framework, no build step. Six systems, each with its own boot sequence, chrome, icons, and clock.
+My resume, running on six old computers. One HTML file, no framework, no build step. Six systems, each with its own boot sequence, chrome, icons, and clock.
+
+A resume is usually the least interesting thing about a person. I wanted one you'd want to click on.
 
 Live: https://socraticstatic.github.io/resume/
 
@@ -48,6 +50,8 @@ The boot screens are the GUIdebook startup screenshots themselves, scaled on a 6
 | `rebuild` | A terminal runs rebuild.sh |
 | `about` or double-click Trash | About This Resume |
 | 90 seconds idle | Flying Toasters |
+
+That's the list I'll admit to. There are five more in the source, and none of them is in a menu. One is a film. One is a philosopher. Three are games I lost real time to.
 
 After Dark tributes: Flying Toasters (Berkeley Systems, 1989) and Cyberhacker, both drawn on a canvas.
 
